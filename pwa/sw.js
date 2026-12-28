@@ -1,15 +1,19 @@
-const CACHE_NAME = 'graphrace-v1';
+const CACHE_PREFIX = 'graphrace-';
+const CACHE_VERSION = 'v2'; // bump on every release: the worker is cache-first
+const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
+// Relative to this file, so the app works under any base path
 const urlsToCache = [
-  '/pwa/index.html',
-  '/pwa/css/styles.css',
-  '/pwa/js/position.js',
-  '/pwa/js/step.js',
-  '/pwa/js/car.js',
-  '/pwa/js/circuit.js',
-  '/pwa/js/player.js',
-  '/pwa/js/game.js',
-  '/pwa/js/main.js',
-  '/pwa/manifest.json'
+  './',
+  './index.html',
+  './css/styles.css',
+  './js/position.js',
+  './js/step.js',
+  './js/car.js',
+  './js/circuit.js',
+  './js/player.js',
+  './js/game.js',
+  './js/main.js',
+  './manifest.json'
 ];
 
 // Install event - cache assets
@@ -18,7 +22,8 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         console.log('Opened cache');
-        return cache.addAll(urlsToCache);
+        // Bypass the HTTP cache so a new version never stores stale files
+        return cache.addAll(urlsToCache.map((url) => new Request(url, { cache: 'reload' })));
       })
   );
 });
@@ -40,12 +45,12 @@ self.addEventListener('fetch', (event) => {
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
-  const cacheWhitelist = [CACHE_NAME];
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheWhitelist.indexOf(cacheName) === -1) {
+          // The origin may be shared with other apps (e.g. <user>.github.io)
+          if (cacheName.startsWith(CACHE_PREFIX) && cacheName !== CACHE_NAME) {
             return caches.delete(cacheName);
           }
         })
