@@ -36,7 +36,8 @@ A modern browser-based version that works offline and can be installed like a na
 GitHub Pages serves the `gh-pages` branch, a copy of the `pwa/` folder. To publish an update, bump `CACHE_VERSION` in `pwa/sw.js`, commit, then run:
 
 ```bash
-git push origin "$(git subtree split --prefix pwa)":refs/heads/gh-pages
+git fetch origin gh-pages
+git push origin "$(git commit-tree HEAD:pwa -p origin/gh-pages -m 'Publish PWA')":refs/heads/gh-pages
 ```
 
 **Features:**
