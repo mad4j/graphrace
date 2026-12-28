@@ -31,6 +31,15 @@ Located in: `pwa/`
 
 A modern browser-based version that works offline and can be installed like a native app.
 
+**▶ Play online: https://mad4j.github.io/graphrace/**
+
+GitHub Pages serves the `gh-pages` branch, a copy of the `pwa/` folder. To publish an update, bump `CACHE_VERSION` in `pwa/sw.js`, commit, then run:
+
+```bash
+git fetch origin gh-pages
+git push origin "$(git commit-tree HEAD:pwa -p origin/gh-pages -m 'Publish PWA')":refs/heads/gh-pages
+```
+
 **Features:**
 - 🌐 Works in any modern web browser
 - 📱 Responsive design (mobile & desktop)
